@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:DataBinding.Coleccion.Views"
+             xmlns:models ="clr-namespace:DataBinding.Coleccion.Models"
+             x:DataType="views:MainPage"
              x:Class="DataBinding.Coleccion.Views.MainPage"
              Title="MainPage"
              >
     <Grid
         RowDefinitions="auto, *, auto"
         Padding="16">
-        <Grid
+        <Grid   
             ColumnDefinitions="*, auto, auto"
             ColumnSpacing="4">
             <Label
@@ -33,12 +36,45 @@
         <CollectionView
                  Grid.Row="1"
                  BackgroundColor="#4c4c45"
+                    ItemsSource="{Binding Path=Origenes}"
                  SelectionMode="Single"
+                SelectedItem="{Binding Path=OrigenSeleccionado}"
                  EmptyView="Aun no se registran origenes de paquetes"
-            SelectionChanged="OrigenesListView_SelectionChanged"
+                SelectionChanged="OrigenesListView_SelectionChanged"
                  x:Name="OrigenesListView">
-                 
+            <CollectionView.ItemTemplate>
+
+                <DataTemplate x:DataType="{x:Type models:OrigenDePaquete}" >
+                    <Border
+                        Stroke="Blue"
+                        Padding="8">
+                        <Grid
+                            RowDefinitions="Auto, *"
+                            ColumnDefinitions="Auto,Auto">
+                            <CheckBox
+                                Grid.RowSpan =" 2"
+                                IsChecked="{Binding EstaHabilitado}"
+                                />
+                            <Label
+                                Grid.Column="1"
+                                Text="{Binding Nombre}"/>
+                            <Label
+                                Grid.Column="1"
+                                Grid.Row="1"
+                                Text="{Binding Origen}"/>
+
+                        </Grid>
+                        
+                        
+                        
+                    </Border>
+                    
+                </DataTemplate>
+            </CollectionView.ItemTemplate> 
+
+
         </CollectionView>
+        
         <Grid
             Grid.Row="2"
             RowDefinitions="auto, auto ,auto"
@@ -49,6 +85,7 @@
                 Text="Nombre"/>
             <Entry
                 Grid.Column="1"
+                Text="{Binding NombreDelOrigen}"
                 BackgroundColor="LightGray"
                 x:Name="NombreEntry"
                 TextColor="Black"/>
@@ -58,6 +95,7 @@
             <Entry
                 Grid.Row="1"
                 Grid.Column="1"
+                Text="{Binding RutaDelOrigen}"
                   BackgroundColor="LightGray"
                 x:Name="OrigenEntry"
                 TextColor="Black"/>

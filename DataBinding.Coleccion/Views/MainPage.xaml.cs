@@ -1,75 +1,120 @@
 using DataBinding.Coleccion.Models;
+using System.Collections.ObjectModel;
 
 namespace DataBinding.Coleccion.Views;
 
 public partial class MainPage : ContentPage
 {
-	private List<OrigenDePaquete> _Origenes;
+	public ObservableCollection<OrigenDePaquete> Origenes{ get; }
+    private OrigenDePaquete? _origenseleccionado = null;
+    private string _nombreDelOrigen = string.Empty;
+    private string _rutaDelOrigen = string.Empty;
+    public OrigenDePaquete? OrigenSeleccionado
+    {
+        get => _origenseleccionado;
+        set
+        {
+            if (_origenseleccionado != value) 
+            {
+                _origenseleccionado = value;
+                OnPropertyChanged(nameof(OrigenSeleccionado));
+            }
+        }
+    }
+    public string NombreDelOrigen 
+    {
+        get => _nombreDelOrigen;
+        set
+        { 
+                if (_nombreDelOrigen != value) 
+            {
+                _nombreDelOrigen= value;
+                OnPropertyChanged(nameof(NombreDelOrigen));
+            }
+        }
+
+    
+    }
+    public string RutaDelOrigen 
+    
+    {
+        get => _rutaDelOrigen;
+        set
+        {
+            if ( _rutaDelOrigen!= value) 
+            
+            { 
+                _rutaDelOrigen= value;
+                OnPropertyChanged(nameof(RutaDelOrigen));
+            }
+        }
+    }
 	public MainPage()
 	{
 		InitializeComponent();
-        OrigenDePaquete? origenseleccionado = null;
-		_Origenes = new List<OrigenDePaquete> ();
+        OrigenSeleccionado = null;
+		Origenes = new ObservableCollection<OrigenDePaquete> ();
 		cargardatos();
-     if (_Origenes.Count > 0)
+        BindingContext = this;
+        if (Origenes.Count > 0)
         {
-            origenseleccionado = _Origenes[0];
+            OrigenSeleccionado = Origenes[0];
         }
-        OrigenesListView.ItemsSource = _Origenes;
-        OrigenesListView.SelectedItem = origenseleccionado; 
+        
+
     }
     private void cargardatos() 
 	{
 		
-		_Origenes.Add (new OrigenDePaquete 
+		Origenes.Add (new OrigenDePaquete 
 		{ 
 			Nombre = "nuget.org",
 			Origen = "https://api.nuget.org/v3/index.json",
-			EstaHbailitado = false,
+			EstaHabilitado = false,
 		});
-        _Origenes.Add(new OrigenDePaquete
+        Origenes.Add(new OrigenDePaquete
         {
             Nombre = "Microsoft Visual Studio Offline Packages",
             Origen = @"C:\Program Files (x86)\Microsoft sdwS\NuGetPackages",
-            EstaHbailitado = false,
+            EstaHabilitado = false,
         });
     }
 
     private void OnAgregarButton_Clicked(object sender, EventArgs e)
     {
-		_Origenes.Add(new OrigenDePaquete
+		Origenes.Add(new OrigenDePaquete
 		{ 
 		Nombre = "Origen del paquete",
 		Origen = "URL o ruta del origen del paquete",
-		EstaHbailitado = false,
+		EstaHabilitado = false,
 		});
-		OrigenesListView.ItemsSource = null;
-		OrigenesListView.ItemsSource = _Origenes;
+	    
     }
 
     private void OnDeleteButton_Clicked(object sender, EventArgs e)
     {
 
-        OrigenDePaquete seleccionado =
-            (OrigenDePaquete)OrigenesListView.SelectedItem;
+        //OrigenDePaquete seleccionado =
+        //  (OrigenDePaquete)OrigenesListView.SelectedItem;
 
-        if (seleccionado != null)
+        OrigenDePaquete nuevoSeleccionado = null;
+        if (nuevoSeleccionado != null)
         {
-            var indice = _Origenes.IndexOf(seleccionado);
+            var indice = Origenes.IndexOf(nuevoSeleccionado);
             OrigenDePaquete? origenseleccionado;         //el signo ? = asepta null
-            if (_Origenes.Count > 1)
+            if (Origenes.Count > 1)
             {
                 //hay mas de un elemento
 
-                if (indice < _Origenes.Count - 1)
+                if (indice < Origenes.Count - 1)
                 {
                     //El elemento seleccionado no es el ultimo
-                    origenseleccionado = _Origenes[indice + 1];
+                    origenseleccionado = Origenes[indice + 1];
                 }
                 else
                 {
                     //El elemento seleccionado es el ultimo 
-                    origenseleccionado = _Origenes[indice - 1];
+                    origenseleccionado = Origenes[indice - 1];
                 }
             }
             else
@@ -78,10 +123,8 @@ public partial class MainPage : ContentPage
                 origenseleccionado = null;
             }
 
-            _Origenes.Remove(seleccionado);
-            OrigenesListView.ItemsSource = null;
-            OrigenesListView.ItemsSource = _Origenes;
-            OrigenesListView.SelectedItem = origenseleccionado;
+            Origenes.Remove(OrigenSeleccionado);
+            OrigenSeleccionado = nuevoSeleccionado;
 
             ActualizarCamposDeEntrada();
 
@@ -106,31 +149,27 @@ public partial class MainPage : ContentPage
 
     private void OrigenesListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-			OrigenDePaquete origenSeleccionado = 
-            (OrigenDePaquete) OrigenesListView.SelectedItem;
-        if (origenSeleccionado != null)
+
+       
+        if (OrigenSeleccionado != null)
         {
-            NombreEntry.Text = origenSeleccionado.Nombre;
-            OrigenEntry.Text = origenSeleccionado.Origen;
+          NombreDelOrigen = OrigenSeleccionado.Nombre;
+         RutaDelOrigen = OrigenSeleccionado.Origen;
         }
-        else 
-        {   NombreEntry.Text = string.Empty; 
-            OrigenEntry.Text = string.Empty; 
+        else
+        {
+            NombreDelOrigen = string.Empty;
+            RutaDelOrigen = string.Empty;
         }
-            
+
     }
 
     private void OnActualizarButton_Clicked(object sender, EventArgs e)
     {
-        OrigenDePaquete? origenseleccionado =
-            OrigenesListView.SelectedItem as OrigenDePaquete;
-        if (origenseleccionado != null)
+        if (OrigenSeleccionado != null)
         {
-            origenseleccionado.Nombre = NombreEntry.Text;
-            origenseleccionado.Origen = NombreEntry.Text;
-            OrigenesListView.ItemsSource = null;
-            OrigenesListView.ItemsSource = _Origenes;
-            OrigenesListView.SelectedItem = origenseleccionado;
+            OrigenSeleccionado.Nombre = NombreDelOrigen;
+            OrigenSeleccionado.Origen = RutaDelOrigen;
         }
     }
 }

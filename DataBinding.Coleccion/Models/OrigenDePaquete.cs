@@ -6,11 +6,11 @@ using System.Threading.Tasks;
 
 namespace DataBinding.Coleccion.Models
 {
-    class OrigenDePaquete
+    public class OrigenDePaquete
     {
         public string Nombre { get; set; } = string.Empty;
         public string Origen { get; set; } = string.Empty;
-        public bool EstaHbailitado { get; set; } = false;
+        public bool EstaHabilitado { get; set; } = false;
         public override string ToString()
         {
             return $"{Nombre} - ({Origen})";
